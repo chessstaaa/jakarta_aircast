@@ -38,12 +38,11 @@ Ambang kategori yang dipakai (Permen LHK P.14/MENLHK/SETJEN/KUM.1/7/2020): 1–5
 | `akhir_pekan` | int | 1 jika Sabtu atau Minggu | Turunan `hari` |
 | `musim` | str | Kemarau (bulan 4–9) atau Hujan (bulan 10–3), mengacu BMKG | Turunan `bulan` |
 | `flag_label_anomali` | int | 1 jika `kategori` tidak sesuai ambang resmi dari `max` | Validasi |
-| `n_imputasi` (*) | int | Jumlah polutan yang diimputasi pada baris itu | Setelah imputasi |
-| `kritis_asli` (*) | str | Label `parameter_pencemar_kritis` sebelum ditimpa | Sebelum idxmax |
-| `kritis_seri` (*) | int | 1 jika ada lebih dari satu polutan dengan nilai tertinggi (40 baris) | Sebelum idxmax |
+| `n_imputasi` | int | Jumlah polutan yang diimputasi pada baris itu | Setelah imputasi |
+| `kritis_asli` | str | Label `parameter_pencemar_kritis` sebelum ditimpa | Sebelum idxmax |
+| `kritis_seri` | int | 1 jika ada lebih dari satu polutan dengan nilai tertinggi (40 baris) | Sebelum idxmax |
 | `pm25_rata7hari` (opsional) | float | Rata-rata PM2.5 7 hari terakhir per stasiun, jendela berbasis tanggal | Fitur rolling |
- 
-(*) Kolom ini ada setelah cell tambahan pada notebook dijalankan.
+
  
 ## 4. Fitur yang perlu dipakai
  
