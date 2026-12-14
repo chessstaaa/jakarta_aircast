@@ -1,0 +1,8 @@
+dags
+gx
+logs
+plugins
+postgres_final_project
+.env
+airflow_ES.yaml
+insert_data.ipynb
