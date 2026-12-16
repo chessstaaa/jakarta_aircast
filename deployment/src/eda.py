@@ -45,9 +45,12 @@ def run():
     st.write('4. Distribusi enam polutan per stasiun')
     image = Image.open('img_assets/eda_distribusi_polutan_per_stasiun.png')
     st.image(image)
+    image2 = Image.open('img_assets/eda_boxplot_polutan_per_stasiun.png')
+    st.image(image2)
     st.markdown("""
-    - PM2.5 satu-satunya polutan yang nilainya sebagian besar di atas 50 (median 73) dan cukup sering melewati 100.
-    - CO, O3, dan NO2 umumnya bernilai rendah.
+    - PM2.5 memiliki median tertinggi di semua stasiun, sehingga menjadi polutan yang paling dominan.
+    - Polutan lain menunjukkan pola yang lebih spesifik per lokasi: SO2 lebih tinggi di DKI2-DKI3, O3 menonjol di DKI5, dan NO2 paling tinggi di DKI3.
+    - Pencilan terlihat pada beberapa polutan, terutama NO2 di DKI3, PM10 di DKI4, dan O3 di DKI5. Nilai ini perlu dicermati sebagai kemungkinan lonjakan pencemaran, bukan otomatis dibuang.
     """)
 
     # 5. Polutan per kategori
@@ -59,23 +62,26 @@ def run():
     - Artinya hari tidak sehat di Jakarta pada dasarnya ditentukan oleh PM2.5.
     """)
 
-    # 6. Transisi kategori
-    st.write('6. Perpindahan kategori dari hari ini ke besok')
-    image = Image.open('img_assets/eda_transisi_kategori.png')
-    st.image(image)
-    st.markdown("""
-    - Kategori cenderung bertahan: 85,5% hari SEDANG diikuti SEDANG.
-    - Hari TIDAK SEHAT jarang bertahan: hanya 34,6% diikuti TIDAK SEHAT, sisanya turun ke SEDANG.
-    - Kualitas udara berubah bertahap, hampir tidak ada lompatan dari BAIK langsung ke TIDAK SEHAT.
-    """)
-
-    # 7. Pola bulanan
-    st.write('7. Pola bulanan')
+    # 6. Pola bulanan
+    st.write('6. Pola bulanan')
     image = Image.open('img_assets/eda_pola_bulanan.png')
     st.image(image)
     st.markdown("""
     - Polusi tertinggi pada Mei-Agustus dan terendah pada Desember-Januari, polanya sama di 2024 dan 2025.
     - Hari TIDAK SEHAT melonjak pada Mei-Agustus (16-28%) dan hampir tidak ada pada Desember-Maret.
+    """)
+
+    # 7. Parameter pencemar yang dominan
+    st.write('7. Parameter pencemar yang dominan')
+    image = Image.open('img_assets/eda_distribusi_pencemaran_kritis_per_stasiun_per_kategori.png')
+    st.image(image)
+    image2 = Image.open('img_assets/eda_pencemaran_kritis_per_stasiun_per_kategori.png')
+    st.image(image2)
+    st.markdown("""
+    - PM2.5 menjadi parameter kritis di 74-97% hari pada semua stasiun, dan di 97,4% hari TIDAK SEHAT.
+    - Ada pengecualian lokal: PM10 di DKI4 Lubang Buaya (19,1%), SO2 di DKI2 Kelapa Gading (11,8%), NO2 di DKI3 Jagakarsa (9,5%), dan O3 di DKI5 Kebon Jeruk (6,3%).
+    - Pada hari BAIK, polutan kritis lebih beragam (PM10 23,3%, SO2 11,5%), karena saat PM2.5 rendah polutan lain bisa menjadi yang tertinggi.
+    - Insight awal untuk pemerintah: mitigasi hari 'tidak sehat' di Jakarta pada dasarnya bisa dari mitigasi PM2.5.
     """)
 
     # 8. Korelasi polutan
@@ -95,6 +101,20 @@ def run():
     - Data 2025 berbeda dari 2024. Penurunan terbesar ada pada SO2 (median 44 ke 29), lalu CO dan O3.
     - Hari BAIK naik dari 5,9% (2024) menjadi 16,7% (2025) pada bulan yang sama.
     - Pergeseran SO2 tidak seragam antar stasiun, kemungkinan terkait perubahan alat ukur.
+    """)
+
+    # Kesimpulan
+    st.markdown('---')
+    st.subheader('Kesimpulan')
+    st.markdown("""
+    1. **Sebagian besar hari berkategori SEDANG** (77,8%). Hari TIDAK SEHAT sekitar 9,9% dan hari BAIK 12,3%.
+    2. **Tiap stasiun punya karakter berbeda.** DKI5 Kebon Jeruk paling sering TIDAK SEHAT (16,3%) dengan O3 yang menonjol, DKI4 Lubang Buaya tinggi di PM10, DKI3 Jagakarsa tinggi di SO2 dan NO2 tetapi paling stabil kategorinya.
+    3. **Polusi mengikuti musim.** Mei-Agustus paling buruk dan Desember-Januari paling baik. Polanya sama di 2024 dan 2025.
+    4. **Kualitas udara berubah bertahap.** Hari TIDAK SEHAT jarang berlangsung berturut-turut dan hampir tidak pernah melompat langsung dari BAIK.
+    5. **Kondisi 2025 lebih baik dari 2024.** Hari BAIK naik dari 5,9% menjadi 16,7%, sementara hari TIDAK SEHAT relatif tetap (10,6% menjadi 9,8%).
+    6. **Implikasi:** Sebagai insight awal, sebaiknya berfokus pada PM2.5 (kendaraan dan pembakaran), terutama pada Mei-Agustus dan di sekitar DKI5 dan DKI4.
+
+    Batasan: data hanya sekitar dua tahun (Januari 2024 - November 2025) dari lima stasiun, sebagian nilai PM10 berasal dari imputasi, dan pergeseran SO2 kemungkinan terkait alat ukur. Hasil ini menunjukkan pola dan hubungan, bukan sebab-akibat.
     """)
 
 
