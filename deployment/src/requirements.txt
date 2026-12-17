@@ -1,0 +1,13 @@
+streamlit==1.50.0
+pandas
+numpy
+matplotlib
+seaborn
+pillow
+plotly
+scikit-learn==1.6.1
+kagglehub
+xgboost
+feature-engine
+statsmodels==0.14.6
+altair
