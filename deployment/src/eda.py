@@ -1,4 +1,6 @@
 # Import libraries
+import pandas as pd
+
 import streamlit as st
 from PIL import Image
 
@@ -7,20 +9,37 @@ def run():
     # Membuat title
     st.title('AirCast Jakarta: Exploratory Data Analysis')
 
-    st.write('Author: Chesta')
+    st.write('Author: Darrell Chesta Adabi, Josua Naiktua Simanjuntak, Rizqi Utama.')
 
     # Membuat sub-header
     st.subheader('Halaman ini berisi temuan penting dari EDA data ISPU harian DKI Jakarta')
     st.write('Data: lima stasiun pemantauan (DKI1-DKI5), Januari 2024 - November 2025.')
     st.markdown('---')
 
+    # Referensi Kategori ISPU Resmi
+    st.write('Panduan Kategori Indeks Standar Pencemar Udara (ISPU)')
+    st.caption('Berdasarkan Permen LHK No. P.14/MENLHK/SETJEN/KUM.1/7/2020')
+
+    ispu_df = pd.DataFrame({
+        'Rentang ISPU': ['1 – 50', '51 – 100', '101 – 200', '201 – 300', '≥ 301'],
+        'Kategori': ['Baik', 'Sedang', 'Tidak Sehat', 'Sangat Tidak Sehat', 'Berbahaya'],
+        'Keterangan': [
+            'Sangat baik, tidak berdampak negatif.',
+            'Masih dapat diterima bagi kesehatan.',
+            'Merugikan manusia, hewan, dan tumbuhan.',
+            'Meningkatkan risiko kesehatan populasi.',
+            'Merugikan serius, perlu penanganan cepat.'
+        ]
+    })
+    st.dataframe(ispu_df, hide_index=True, use_container_width=True)
+
     # 1. Distribusi kategori
     st.write('1. Distribusi kategori ISPU')
     image = Image.open('img_assets/eda_distribusi_kategori.png')
     st.image(image)
     st.markdown("""
-    - Data sangat tidak seimbang: SEDANG 77,8%, BAIK 12,3%, TIDAK SEHAT 9,9%.
-    - Menebak "selalu SEDANG" saja sudah benar sekitar 78%, jadi akurasi bukan ukuran yang cukup.
+    - Kualitas udara sebagian besar di DKI Jakarta cukup buruk karena selama dua tahun 78% hari berkategori sedang dan hanya 10% hari berkategori tidak sehat.
+    - Risiko kesehatan cukup tinggi karena hanya 12% hari berkategori baik. Artinya, sebagian besar hari di Jakarta tidak aman untuk kelompok sensitif (anak-anak, lansia, dan penderita penyakit pernapasan).
     """)
 
     # 2. Kategori per stasiun
@@ -28,8 +47,13 @@ def run():
     image = Image.open('img_assets/eda_kategori_per_stasiun.png')
     st.image(image)
     st.markdown("""
-    - DKI5 Kebon Jeruk paling sering TIDAK SEHAT (16,3%), disusul DKI4 Lubang Buaya (11,6%).
-    - DKI3 Jagakarsa paling datar: 90,2% SEDANG.
+    - Stasiun Jagakarsa memiliki kualitas udara terburuk (5% hari baik) dan disusul oleh Stasiun Kelapa Gading dan Bundaran HI.
+    - Ketiga Stasiun ini sama-sama memiliki karakteristik daerah sentral perkotaan dengan kepadatan pengguna kendaraan bermotor yang tinggi sehingga memicu adanya kemacetan dan polusi.
+    
+    Source:
+    - [DKI3 Jagakarsa](https://www.cnnindonesia.com/nasional/20240101143326-20-1044017/macet-parah-akses-menuju-ragunan-dialihkan-ke-kolong-jagakarsa)
+    - [DKI3 Jagakarsa](https://news.detik.com/berita/d-7437113/bikin-macet-angkot-ngetem-di-pasar-lenteng-agung-ditertibkan-dishub-dki)
+    - [DKI2 Kelapa Gading](https://news.detik.com/foto-news/d-7217868/ampun-macet-di-kelapa-gading-nggak-ada-obat)
     """)
 
     # 3. Distribusi polutan
@@ -37,8 +61,9 @@ def run():
     image = Image.open('img_assets/eda_distribusi_polutan.png')
     st.image(image)
     st.markdown("""
-    - PM2.5 satu-satunya polutan yang nilainya sebagian besar di atas 50 (median 73) dan cukup sering melewati 100.
-    - CO, O3, dan NO2 umumnya bernilai rendah.
+    - PM2.5 menjadi satu-satunya polutan yang sebagian besar nilainya berada di atas angka 50 dan cukup sering melewati batas 100.
+    - PM10 dan SO2 memiliki pola yang berbeda: PM10 banyak berkumpul di sekitar batas 50, sedangkan SO2 terbagi menjadi dua kelompok nilai, yakni di kisaran rendah (sekitar 20–30) dan sedang (sekitar 50–60).
+    - Sementara itu, kadar polutan CO, O3, dan NO2 umumnya berada pada tingkat yang rendah (di bawah 50).
     """)
 
     # 4. Distribusi polutan per stasiun
@@ -47,74 +72,88 @@ def run():
     st.image(image)
     image2 = Image.open('img_assets/eda_boxplot_polutan_per_stasiun.png')
     st.image(image2)
+
+    # Aturan Uji ANOVA
     st.markdown("""
-    - PM2.5 memiliki median tertinggi di semua stasiun, sehingga menjadi polutan yang paling dominan.
-    - Polutan lain menunjukkan pola yang lebih spesifik per lokasi: SO2 lebih tinggi di DKI2-DKI3, O3 menonjol di DKI5, dan NO2 paling tinggi di DKI3.
-    - Pencilan terlihat pada beberapa polutan, terutama NO2 di DKI3, PM10 di DKI4, dan O3 di DKI5. Nilai ini perlu dicermati sebagai kemungkinan lonjakan pencemaran, bukan otomatis dibuang.
+    **Uji ANOVA: Apakah polutan tiap stasiun memang beda?**
+
+    Sebelum ke tahap modeling, kita perlu tahu dulu apakah polutan di tiap stasiun memang berbeda. Kalau ternyata sama aja, satu model Jakarta udah cukup.
+
+    Rules ANOVA:
+    - **H0**: rata-rata polutan di 5 stasiun sama.
+    - **H1**: minimal ada satu stasiun yang rata-ratanya beda.
+    - Kalau **p-value < 0.05**, H0 ditolak. Artinya bedanya signifikan.
     """)
 
-    # 5. Polutan per kategori
-    st.write('5. Nilai polutan pada tiap kategori')
-    image = Image.open('img_assets/eda_polutan_per_kategori.png')
-    st.image(image)
+    # Tabel Hasil Uji ANOVA
+    anova_df = pd.DataFrame({
+        'polutan': ['PM10', 'PM2.5', 'SO2', 'CO', 'Ozon', 'NO2'],
+        'p-value ANOVA': ['2.0e-42', '2.1e-14', '9.1e-320', '1.2e-124', '7.1e-284', '1.5e-199'],
+        'eta squared': [0.113, 0.041, 0.587, 0.293, 0.544, 0.425],
+        'signifikan': [True, True, True, True, True, True]
+    })
+    st.dataframe(
+        anova_df[['polutan', 'p-value ANOVA', 'eta squared', 'signifikan']],
+        hide_index=True,
+        use_container_width=True
+    )
     st.markdown("""
-    - PM2.5 paling jelas membedakan kategori: median 37 (BAIK), 73 (SEDANG), 107 (TIDAK SEHAT).
-    - Artinya hari tidak sehat di Jakarta pada dasarnya ditentukan oleh PM2.5.
+    Insights:
+    - PM2.5 merupakan polutan paling dominan di seluruh stasiun dengan kadar yang tinggi dan cenderung merata. Oleh karena itu, meskipun uji ANOVA menunjukkan perbedaan yang signifikan, efek perbedaan antar lokasinya paling kecil (eta squared hanya 0.041).
+    - Polutan lain memiliki karakteristik lokasi yang lebih spesifik: SO2 lebih tinggi di Kelapa Gading dan Jagakarsa (DKI2–DKI3), O3 lebih tinggi di Kebon Jeruk (DKI5), sedangkan NO2 paling tinggi di Jagakarsa (DKI3).
+    - Berdasarkan hasil uji ANOVA, semua polutan memiliki perbedaan kadar yang signifikan antar stasiun.
     """)
 
-    # 6. Pola bulanan
-    st.write('6. Pola bulanan')
+    # 5. Pola bulanan
+    st.write('5. Pola bulanan')
     image = Image.open('img_assets/eda_pola_bulanan.png')
     st.image(image)
     st.markdown("""
-    - Polusi tertinggi pada Mei-Agustus dan terendah pada Desember-Januari, polanya sama di 2024 dan 2025.
-    - Hari TIDAK SEHAT melonjak pada Mei-Agustus (16-28%) dan hampir tidak ada pada Desember-Maret.
+    - Polusi tertinggi terjadi pada Mei-Agustus dan terendah pada Desember-Januari, polanya sama di 2024 dan 2025.
+    - Hari dengan udara tidak sehat melonjak pada Mei-Agustus dan terendah pada Desember-Maret.
     """)
 
-    # 7. Parameter pencemar yang dominan
-    st.write('7. Parameter pencemar yang dominan')
+    # 6. Parameter pencemar yang dominan
+    st.write('6. Parameter pencemar yang dominan')
     image = Image.open('img_assets/eda_distribusi_pencemaran_kritis_per_stasiun_per_kategori.png')
     st.image(image)
-    image2 = Image.open('img_assets/eda_pencemaran_kritis_per_stasiun_per_kategori.png')
-    st.image(image2)
     st.markdown("""
-    - PM2.5 menjadi parameter kritis di 74-97% hari pada semua stasiun, dan di 97,4% hari TIDAK SEHAT.
-    - Ada pengecualian lokal: PM10 di DKI4 Lubang Buaya (19,1%), SO2 di DKI2 Kelapa Gading (11,8%), NO2 di DKI3 Jagakarsa (9,5%), dan O3 di DKI5 Kebon Jeruk (6,3%).
-    - Pada hari BAIK, polutan kritis lebih beragam (PM10 23,3%, SO2 11,5%), karena saat PM2.5 rendah polutan lain bisa menjadi yang tertinggi.
-    - Insight awal untuk pemerintah: mitigasi hari 'tidak sehat' di Jakarta pada dasarnya bisa dari mitigasi PM2.5.
+    - PM2.5 menjadi parameter kritis (tertinggi) pada semua stasiun.
+    - Rekomendasi awal untuk pemerintah: mitigasi hari 'tidak sehat' di Jakarta pada dasarnya bisa dari mitigasi PM2.5.
     """)
 
-    # 8. Korelasi polutan
-    st.write('8. Hubungan antar polutan')
+    # 7. Korelasi polutan
+    st.write('7. Hubungan antar polutan')
     image = Image.open('img_assets/eda_korelasi_polutan.png')
     st.image(image)
     st.markdown("""
-    - Nilai max hampir identik dengan PM2.5 (korelasi 0,97).
-    - PM10 dan PM2.5 berkorelasi kuat (0,72), sedangkan SO2, O3, dan NO2 hampir tidak berkorelasi dengan polutan lain.
+    - PM10 dan PM2.5 berkorelasi kuat dengan nilai 0.72.
+    - CO dan PM10 memiliki korelasi terkuat kedua dengan nilai 0.40.
+    - CO dan O3 dengan PM25 menduduki korelasi terkuat ketiga dengan nilai 0.37.
     """)
 
-    # 9. Perbandingan 2024 vs 2025
-    st.write('9. Perbandingan 2024 dan 2025')
+    # 8. Perbandingan 2024 vs 2025
+    st.write('8. Perbandingan 2024 dan 2025')
     image = Image.open('img_assets/eda_drift_2024_2025.png')
     st.image(image)
     st.markdown("""
-    - Data 2025 berbeda dari 2024. Penurunan terbesar ada pada SO2 (median 44 ke 29), lalu CO dan O3.
-    - Hari BAIK naik dari 5,9% (2024) menjadi 16,7% (2025) pada bulan yang sama.
-    - Pergeseran SO2 tidak seragam antar stasiun, kemungkinan terkait perubahan alat ukur.
+    - Data 2025 memiliki pola yang cukup mirip dengan data 2024, terutama pada fitur polutan PM10, PM25, dan NO2. Namun, terdapat penurunan signifikan pada SO2, CO, dan O3.
+    - Berdasarkan distribusi kategori, kondisi 2025 lebih baik dari 2024 karena memiliki proporsi hari baik yang lebih tinggi.
+    - Karena distribusinya relatif stabil antara 2024 dan 2025 serta memiliki indeks tertinggi, PM2.5 dapat dipertimbangkan sebagai fitur utama dalam memprediksi kualitas udara di Jakarta.
     """)
 
     # Kesimpulan
     st.markdown('---')
     st.subheader('Kesimpulan')
     st.markdown("""
-    1. **Sebagian besar hari berkategori SEDANG** (77,8%). Hari TIDAK SEHAT sekitar 9,9% dan hari BAIK 12,3%.
-    2. **Tiap stasiun punya karakter berbeda.** DKI5 Kebon Jeruk paling sering TIDAK SEHAT (16,3%) dengan O3 yang menonjol, DKI4 Lubang Buaya tinggi di PM10, DKI3 Jagakarsa tinggi di SO2 dan NO2 tetapi paling stabil kategorinya.
-    3. **Polusi mengikuti musim.** Mei-Agustus paling buruk dan Desember-Januari paling baik. Polanya sama di 2024 dan 2025.
-    4. **Kualitas udara berubah bertahap.** Hari TIDAK SEHAT jarang berlangsung berturut-turut dan hampir tidak pernah melompat langsung dari BAIK.
-    5. **Kondisi 2025 lebih baik dari 2024.** Hari BAIK naik dari 5,9% menjadi 16,7%, sementara hari TIDAK SEHAT relatif tetap (10,6% menjadi 9,8%).
-    6. **Implikasi:** Sebagai insight awal, sebaiknya berfokus pada PM2.5 (kendaraan dan pembakaran), terutama pada Mei-Agustus dan di sekitar DKI5 dan DKI4.
+    1. Kualitas udara di DKI Jakarta sebagian besar berada pada kategori sedang (78%), dengan hari berkategori baik hanya 12% dan tidak sehat 10%. Kondisi ini menunjukkan risiko kesehatan yang cukup tinggi, terutama bagi kelompok sensitif.
+    2. Setiap stasiun memiliki karakteristik polutan yang berbeda. Stasiun Jagakarsa memiliki proporsi hari baik terendah (5%), disusul oleh Kelapa Gading dan Bundaran HI. Berdasarkan uji ANOVA, perbedaan kadar seluruh polutan antar stasiun terbukti signifikan.
+    3. PM2.5 merupakan polutan paling dominan di seluruh stasiun dengan nilai yang cenderung tinggi, merata, dan stabil antara tahun 2024 dan 2025. Selain itu, PM2.5 memiliki korelasi yang kuat dengan PM10.
+    4. Pola polusi sangat dipengaruhi oleh waktu atau musim. Tingkat polusi dan hari tidak sehat memuncak pada Mei–Agustus, lalu mencapai titik terendah pada Desember–Januari.
+    5. Kondisi udara pada tahun 2025 lebih baik dibandingkan tahun 2024 karena memiliki proporsi hari baik yang lebih tinggi serta penurunan kadar pada polutan SO2, CO, dan O3.
+    6. Implikasi: Untuk upaya mitigasi awal, perhatian utama dapat difokuskan pada pengendalian PM2.5, terutama pada periode puncak polusi di bulan Mei–Agustus. Dalam pemodelan, PM2.5 juga dapat dipertimbangkan sebagai fitur utama untuk memprediksi kualitas udara di Jakarta.
 
-    Batasan: data hanya sekitar dua tahun (Januari 2024 - November 2025) dari lima stasiun, sebagian nilai PM10 berasal dari imputasi, dan pergeseran SO2 kemungkinan terkait alat ukur. Hasil ini menunjukkan pola dan hubungan, bukan sebab-akibat.
+    Batasan: Data yang digunakan mencakup periode Januari 2024 hingga November 2025 dari lima stasiun pemantauan. Hasil analisis ini menunjukkan pola dan hubungan antar variabel, bukan hubungan sebab-akibat.
     """)
 
 
