@@ -33,8 +33,18 @@ def run():
     })
     st.dataframe(ispu_df, hide_index=True, use_container_width=True)
 
-    # 1. Distribusi kategori
-    st.write('1. Distribusi kategori ISPU')
+    # 1. Time Series ISPU
+    st.write('1. Time Series ISPU')
+    image = Image.open('img_assets/eda_timeseries.png')
+    st.image(image)
+    st.markdown("""
+    - PM10 dan PM2.5 menunjukkan pola musiman yang berulang antara tahun 2024 dan 2025, yakni cenderung naik pada pertengahan tahun lalu turun pada akhir hingga awal tahun.
+    - Terjadi penurunan tajam secara tiba-tiba pada SO2 akhir tahun 2024, sebelum perlahan naik kembali sepanjang tahun 2025.
+    - Polutan CO, O3, dan NO2 juga mengalami fluktuasi harian yang cukup tajam, tetapi secara umum nilainya di tahun 2025 terlihat lebih rendah dan lebih stabil dibandingkan puncak-puncak yang terjadi pada tahun 2024.
+    """)
+
+    # 2. Distribusi kategori
+    st.write('2. Distribusi kategori ISPU')
     image = Image.open('img_assets/eda_distribusi_kategori.png')
     st.image(image)
     st.markdown("""
@@ -42,8 +52,8 @@ def run():
     - Risiko kesehatan cukup tinggi karena hanya 12% hari berkategori baik. Artinya, sebagian besar hari di Jakarta tidak aman untuk kelompok sensitif (anak-anak, lansia, dan penderita penyakit pernapasan).
     """)
 
-    # 2. Kategori per stasiun
-    st.write('2. Proporsi kategori per stasiun')
+    # 3. Kategori per stasiun
+    st.write('3. Proporsi kategori per stasiun')
     image = Image.open('img_assets/eda_kategori_per_stasiun.png')
     st.image(image)
     st.markdown("""
@@ -56,8 +66,8 @@ def run():
     - [DKI2 Kelapa Gading](https://news.detik.com/foto-news/d-7217868/ampun-macet-di-kelapa-gading-nggak-ada-obat)
     """)
 
-    # 3. Distribusi polutan
-    st.write('3. Distribusi enam polutan')
+    # 4. Distribusi polutan
+    st.write('4. Distribusi enam polutan')
     image = Image.open('img_assets/eda_distribusi_polutan.png')
     st.image(image)
     st.markdown("""
@@ -66,8 +76,8 @@ def run():
     - Sementara itu, kadar polutan CO, O3, dan NO2 umumnya berada pada tingkat yang rendah (di bawah 50).
     """)
 
-    # 4. Distribusi polutan per stasiun
-    st.write('4. Distribusi enam polutan per stasiun')
+    # 5. Distribusi polutan per stasiun
+    st.write('5. Distribusi enam polutan per stasiun')
     image = Image.open('img_assets/eda_distribusi_polutan_per_stasiun.png')
     st.image(image)
     image2 = Image.open('img_assets/eda_boxplot_polutan_per_stasiun.png')
@@ -104,8 +114,8 @@ def run():
     - Berdasarkan hasil uji ANOVA, semua polutan memiliki perbedaan kadar yang signifikan antar stasiun.
     """)
 
-    # 5. Pola bulanan
-    st.write('5. Pola bulanan')
+    # 6. Pola bulanan
+    st.write('6. Pola bulanan')
     image = Image.open('img_assets/eda_pola_bulanan.png')
     st.image(image)
     st.markdown("""
@@ -113,8 +123,8 @@ def run():
     - Hari dengan udara tidak sehat melonjak pada Mei-Agustus dan terendah pada Desember-Maret.
     """)
 
-    # 6. Parameter pencemar yang dominan
-    st.write('6. Parameter pencemar yang dominan')
+    # 7. Parameter pencemar yang dominan
+    st.write('7. Parameter pencemar yang dominan')
     image = Image.open('img_assets/eda_distribusi_pencemaran_kritis_per_stasiun_per_kategori.png')
     st.image(image)
     st.markdown("""
@@ -122,8 +132,8 @@ def run():
     - Rekomendasi awal untuk pemerintah: mitigasi hari 'tidak sehat' di Jakarta pada dasarnya bisa dari mitigasi PM2.5.
     """)
 
-    # 7. Korelasi polutan
-    st.write('7. Hubungan antar polutan')
+    # 8. Korelasi polutan
+    st.write('8. Hubungan antar polutan')
     image = Image.open('img_assets/eda_korelasi_polutan.png')
     st.image(image)
     st.markdown("""
@@ -132,8 +142,8 @@ def run():
     - CO dan O3 dengan PM25 menduduki korelasi terkuat ketiga dengan nilai 0.37.
     """)
 
-    # 8. Perbandingan 2024 vs 2025
-    st.write('8. Perbandingan 2024 dan 2025')
+    # 9. Perbandingan 2024 vs 2025
+    st.write('9. Perbandingan 2024 dan 2025')
     image = Image.open('img_assets/eda_drift_2024_2025.png')
     st.image(image)
     st.markdown("""
